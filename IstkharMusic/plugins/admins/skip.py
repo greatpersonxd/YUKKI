@@ -1,14 +1,10 @@
-import random
 from ftmgram import filters
 from ftmgram.types import Message
 
-import config
 from IstkharMusic import app
 from IstkharMusic.core.call import FTMMUSIC
 from IstkharMusic.misc import db
-
-# ✅ Sirf jo zaroori hai wahi import kiya
-from IstkharMusic.utils.database import get_loop
+from IstkharMusic.utils.database import set_loop
 from IstkharMusic.utils.decorators import AdminRightsCheck
 from IstkharMusic.utils.inline import close_markup
 from IstkharMusic.utils.stream.autoclear import auto_clean
@@ -16,66 +12,42 @@ from config import BANNED_USERS
 
 
 @app.on_message(
-    filters.command(["skip", "cskip", "next", "cnext"], prefixes=["/", "!"]) & filters.group & ~BANNED_USERS
+    filters.command(["skip", "cskip", "next", "cnext"], prefixes=["/", "!"])
+    & filters.group
+    & ~BANNED_USERS
 )
 @AdminRightsCheck
 async def skip(cli, message: Message, _, chat_id):
-    # Queue check karte hain
     check = db.get(chat_id)
     if not check:
         return await message.reply_text(_["queue_2"])
-        
-    # Loop on/off check
-    loop = await get_loop(chat_id)
-    if loop != 0:
-        return await message.reply_text(_["admin_8"])
 
-    # Multi-skip logic (jaise /skip 3)
+    # A user-requested skip always overrides track-loop mode, including radio.
     if len(message.command) > 1:
-        state = message.text.split(None, 1)[1].strip()
-        if state.isnumeric():
-            state = int(state)
-            count = len(check)
-            if count > 2:
-                count = int(count - 1)
-                if 1 <= state <= count:
-                    for x in range(state - 1): # (state-1) elements pop karenge
-                        try:
-                            popped = check.pop(0)
-                            if popped:
-                                await auto_clean(popped)
-                        except:
-                            pass
-                else:
-                    return await message.reply_text(_["admin_11"].format(count))
-            else:
-                return await message.reply_text(_["admin_10"])
-        else:
-            return await message.reply_text(_["admin_11"].format(len(check)-1))
+        raw_count = message.text.split(None, 1)[1].strip()
+        if not raw_count.isnumeric():
+            return await message.reply_text(_["admin_11"].format(max(0, len(check) - 1)))
+        requested = int(raw_count)
+        available = max(0, len(check) - 1)
+        if requested < 1 or requested > available:
+            if available:
+                return await message.reply_text(_["admin_11"].format(available))
+            return await message.reply_text(_["admin_10"])
+        for _index in range(requested - 1):
+            skipped = check.pop(1)
+            if skipped:
+                await auto_clean(skipped)
 
-    # 🟢 THE REAL FIX FOR THE SCREENSHOT ERROR 🟢
+    await set_loop(chat_id, 0)
     try:
-        # Sahi PyTgCalls client (assistant) nikalte hain taaki internal error na aaye
-        pytgcalls_client = FTMMUSIC.one
-        if chat_id in FTMMUSIC.active_clients:
-            val = FTMMUSIC.active_clients[chat_id]
-            if isinstance(val, list) and len(val) > 0:
-                pytgcalls_client = val[0]
-            elif val and not isinstance(val, list):
-                pytgcalls_client = val
-                
-        # 🔥 Pura lamba code replace karke seedha change_stream call
-        # Yeh khud current track pop karega, agla play karega aur message bhejega.
-        # Queue khali hui toh automatically Autoplay handle kar lega.
-        await FTMMUSIC.change_stream(pytgcalls_client, chat_id)
-        
-    except Exception as e:
-        # Agar koi error aata hai toh gracefully stop kar denge
+        clients = await FTMMUSIC.get_active_clients(chat_id)
+        await FTMMUSIC.change_stream(clients[0] if clients else FTMMUSIC.one, chat_id)
+    except Exception:
         try:
             await message.reply_text(
                 text=_["admin_6"].format(message.from_user.mention, message.chat.title),
-                reply_markup=close_markup(_)
+                reply_markup=close_markup(_),
             )
             await FTMMUSIC.stop_stream(chat_id)
-        except:
+        except Exception:
             pass
