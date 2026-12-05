@@ -205,11 +205,12 @@ class Call:
                     update=update,
                 )
 
-        def rebind_assistant_one(self):
+            def rebind_assistant_one(self):
         """Rebind PyTgCalls client 1 to the current userbot.one instance."""
         self.userbot1 = userbot.one
         self.one = PyTgCalls(self.userbot1)
         self._register_handlers_for(self.one)
+
         
     async def activate_assistant_one(self):
         """Stop any old client 1, rebind to userbot.one, and start PyTgCalls."""
