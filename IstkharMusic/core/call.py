@@ -182,12 +182,13 @@ class Call:
                 continue
             self._register_handlers_for(client)
 
-    def _register_handlers_for(self, client):
+        def _register_handlers_for(self, client):
         @client.on_update()
         async def stream_handler(c, update, call_instance=client):
             try:
                 c_id = getattr(update, "chat_id", None)
-                if not c_id: return
+                if not c_id:
+                    return
 
                 t_name = type(update).__name__
                 if "ChatUpdate" in t_name:
@@ -205,13 +206,12 @@ class Call:
                     update=update,
                 )
 
-            def rebind_assistant_one(self):
+    def rebind_assistant_one(self):
         """Rebind PyTgCalls client 1 to the current userbot.one instance."""
         self.userbot1 = userbot.one
         self.one = PyTgCalls(self.userbot1)
         self._register_handlers_for(self.one)
 
-        
     async def activate_assistant_one(self):
         """Stop any old client 1, rebind to userbot.one, and start PyTgCalls."""
         if self.one in self._started_calls:
@@ -224,6 +224,7 @@ class Call:
         self.rebind_assistant_one()
         await self.one.start()
         self._started_calls.append(self.one)
+        
 
     def _with_eq(self, chat_id, extra_args=""):
         """Append the chat's EQ / track-mode and volume filters to the ffmpeg args."""
