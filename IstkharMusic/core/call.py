@@ -977,3 +977,4 @@ class Call:
         self._started_calls.clear()
 
 FTMMUSIC = Call()
+IstkharMUSIC = FTMMUSIC
