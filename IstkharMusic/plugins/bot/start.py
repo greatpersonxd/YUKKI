@@ -51,16 +51,25 @@ def create_btn(text, cb=None, url=None, user_id=None, style=ButtonStyle.PRIMARY,
     if not no_emoji: kwargs["icon_custom_emoji_id"] = int(random.choice(PREMIUM_EMOJIS))
     return InlineKeyboardButton(**kwargs)
 
-# 🖼️ Start karne wale user ka Telegram DP; DP na ho to bot ki normal start image.
-def _start_photo(user) -> str:
+def _fallback_start_img():
+    if isinstance(START_IMG_URL, (list, tuple)):
+        return random.choice(START_IMG_URL)
+    return START_IMG_URL
+
+# 🖼️ Start karne wale user ka Telegram DP (in-memory download karke, kyunki CHAT_PHOTO file_id direct send_photo me nahi chalta); DP na ho to bot ki normal start image.
+async def _start_photo(client, user):
     try:
         if user and getattr(user, "photo", None):
             file_id = getattr(user.photo, "big_file_id", None) or getattr(user.photo, "small_file_id", None)
             if file_id:
-                return file_id
+                photo = await client.download_media(file_id, in_memory=True)
+                if photo:
+                    if not getattr(photo, "name", None):
+                        photo.name = f"dp_{user.id}.jpg"
+                    return photo
     except Exception:
         pass
-    return random.choice(START_IMG_URL)
+    return _fallback_start_img()
 
 
 # Telegram Message Effect IDs
@@ -89,7 +98,7 @@ async def start_pm(client, message: Message, _):
             keyboard = help_pannel(_)
             await app.send_chat_action(message.chat.id, ChatAction.TYPING)
             return await message.reply_photo(
-                _start_photo(message.from_user),
+                await _start_photo(client, message.from_user),
                 caption=_["help_1"].format(config.SUPPORT_CHAT),
                 reply_markup=keyboard,
             )
@@ -105,26 +114,26 @@ async def start_pm(client, message: Message, _):
             m = await message.reply_text("<tg-emoji emoji-id='5429571366384842791'>🔎</tg-emoji>")
             query = (str(name)).replace("info_", "", 1)
             query = f"https://www.youtube.com/watch?v={query}"
-            
+
             # --- FIX APPLIED HERE ---
             try:
                 results = VideosSearch(query, limit=1)
                 search_data = await results.next()
-                
+
                 if not search_data or not search_data.get("result"):
                     return await m.edit_text("<tg-emoji emoji-id='6271611232457855630'>❌</tg-emoji> Track details not found. The video might be restricted or deleted.")
 
                 # Getting the first result safely
                 result = search_data["result"][0]
-                
+
                 title = result.get("title", "Unknown Title")
                 duration = result.get("duration", "Unknown Duration")
                 views = result.get("viewCount", {}).get("short", "0")
-                
+
                 # Handle thumbnail safely
                 thumbnails = result.get("thumbnails", [])
-                thumbnail = thumbnails[0]["url"].split("?")[0] if thumbnails else random.choice(START_IMG_URL)
-                
+                thumbnail = thumbnails[0]["url"].split("?")[0] if thumbnails else _fallback_start_img()
+
                 channellink = result.get("channel", {}).get("link", "")
                 channel = result.get("channel", {}).get("name", "Unknown Channel")
                 link = result.get("link", query)
@@ -133,7 +142,7 @@ async def start_pm(client, message: Message, _):
                 searched_text = _["start_6"].format(
                     title, duration, views, published, channellink, channel, app.mention
                 )
-                
+
                 # ✅ Random Colors applied to track info buttons
                 s_map = get_style_map()
                 key = InlineKeyboardMarkup(
@@ -163,10 +172,10 @@ async def start_pm(client, message: Message, _):
     else:
         out = private_panel(_)
         await app.send_chat_action(message.chat.id, ChatAction.TYPING)
-        
+
         # 👉 Start karne wale user ka DP bheja jaata hai; DP na ho to normal start image
         await message.reply_photo(
-            _start_photo(message.from_user),
+            await _start_photo(client, message.from_user),
             caption=_["start_2"].format(message.from_user.mention, app.mention),
             reply_markup=InlineKeyboardMarkup(out),
         )
@@ -183,7 +192,7 @@ async def start_gp(client, message: Message, _):
     out = start_panel(_)
     uptime = int(time.time() - _boot_)
     await message.reply_photo(
-        _start_photo(message.from_user),
+        await _start_photo(client, message.from_user),
         caption=_["start_1"].format(app.mention, get_readable_time(uptime)),
         reply_markup=InlineKeyboardMarkup(out),
     )
