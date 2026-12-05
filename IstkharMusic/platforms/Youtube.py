@@ -19,6 +19,10 @@ LOGGER = logging.getLogger("FTMBOTZX | SansKriti Music")
 API_URL = os.environ.get("RITESH_API_URL", "https://yt.riteshyt.in")
 API_KEY = os.environ.get("RITESH_API_KEY", "riteshpermanent_6e2e564b3b37175d82acfce7")
 
+# 🟣 Shruti API
+SHRUTI_API_URL = os.environ.get("SHRUTI_API_URL", "https://api.shrutibots.in")
+SHRUTI_API_KEY = os.environ.get("SHRUTI_API_KEY", "ShrutiBots8bZI7d9QPrIxVs4dlcvH")
+
 def time_to_seconds(time_str):
     stringt = str(time_str)
     return sum(int(x) * 60 ** i for i, x in enumerate(reversed(stringt.split(":"))))
@@ -195,8 +199,6 @@ async def _parallel_range_download(
             async for chunk in dl_resp.content.iter_chunked(256 * 1024):
                 f.write(chunk)
     return os.path.exists(out_path) and os.path.getsize(out_path) > 50000
-
-
 async def zwave_api_download(video_id: str, title: str = None) -> tuple[str | None, dict]:
     """Search and download audio via ZWave JioSaavn API as fallback."""
     import config
@@ -267,6 +269,8 @@ async def _download_chain(video_id: str, kind: str, title: str = None) -> str:
     from IstkharMusic.utils.dump_cache import download_from_dump, find_in_dump, schedule_dump_upload
 
     clean_title = None if (not title or str(title).startswith(("http://", "https://"))) else title
+    r = None
+    meta = {}
 
     # 0. Check Dump Channel + MongoDB Index first (zero re-download!)
     try:
@@ -279,7 +283,8 @@ async def _download_chain(video_id: str, kind: str, title: str = None) -> str:
     except Exception as e:
         LOGGER.warning(f"Dump cache lookup error: {e}")
 
-    # 1. FTM YT-DL HTTPS API (Primary)
+    # 1. Ritesh API (Primary)
+    r = await external_api_download(API_URL, API_KEY, video_id, kind, clean_title or meta.get("title"), "Ritesh")
     if r:
         schedule_dump_upload(
             r,
@@ -292,8 +297,8 @@ async def _download_chain(video_id: str, kind: str, title: str = None) -> str:
         )
         return r
 
-    # 2. Ritesh API (Secondary)
-    r = await external_api_download(API_URL, API_KEY, video_id, kind, clean_title or meta.get("title"), "Ritesh")
+    # 2. Shruti API (Secondary)
+    r = await external_api_download(SHRUTI_API_URL, SHRUTI_API_KEY, video_id, kind, clean_title or meta.get("title"), "Shruti")
     if r:
         schedule_dump_upload(
             r,
@@ -308,7 +313,7 @@ async def _download_chain(video_id: str, kind: str, title: str = None) -> str:
 
     # 3. ZWave JioSaavn API fallback (for audio)
     if kind == "audio":
-        LOGGER.warning(f"🔴 FTM YT-DL & Ritesh failed for '{clean_title or video_id}'. Trying ZWave API...")
+        LOGGER.warning(f"🔴 Ritesh & Shruti APIs failed for '{clean_title or video_id}'. Trying ZWave API...")
         r, js_meta = await zwave_api_download(video_id, meta.get("title") or clean_title)
         if r:
             schedule_dump_upload(
@@ -372,6 +377,7 @@ async def download_video(link: str, title: str = None) -> str:
             pass
 
     return await _download_chain(video_id, "video", title)
+
 # ----------------- YOUTUBE API CLASS -----------------
 
 def _yt_cookie_opts():
@@ -485,7 +491,6 @@ class YouTubeAPI:
             if vid_id_str and len(vid_id_str) > 5:
                 return f"https://img.youtube.com/vi/{vid_id_str}/hqdefault.jpg"
             return "IstkharMusic/assets/poses/pose_start.jpg"
-
     async def video(self, link: str, videoid: Union[bool, str] = None):
         if videoid: link = self.base + link
         if "&" in link: link = link.split("&")[0]
