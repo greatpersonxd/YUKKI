@@ -73,7 +73,7 @@ def _station_markup():
 
 
 @app.on_message(filters.command(["radio"], prefixes=["/", "!"]) & filters.group & ~BANNED_USERS)
-@language()
+@language
 async def radio_cmd(client, message: Message, _):
     text = (
         "📻 <b>RADIO</b>\n"
@@ -84,7 +84,7 @@ async def radio_cmd(client, message: Message, _):
 
 
 @app.on_message(filters.command(["stopradio"], prefixes=["/", "!"]) & filters.group & ~BANNED_USERS)
-@language()
+@language
 async def stopradio_cmd(client, message: Message, _):
     chat_id = message.chat.id
     if RADIO_CHATS.pop(chat_id, None):
