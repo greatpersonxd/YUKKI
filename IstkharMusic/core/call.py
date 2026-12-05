@@ -135,28 +135,28 @@ class Call:
         # Reuse the assistant clients that Userbot owns. Creating another
         # client for every session doubled Telegram connections and memory.
         self.userbot1 = userbot.one
-        self.one = PyTgCalls(self.userbot1, cache_duration=100)
+        self.one = PyTgCalls(self.userbot1)
 
         self.two = None
         if getattr(config, "STRING2", None):
             self.userbot2 = userbot.two
-            self.two = PyTgCalls(self.userbot2, cache_duration=100)
+            self.two = PyTgCalls(self.userbot2)
 
         self.three = None
         if getattr(config, "STRING3", None):
             self.userbot3 = userbot.three
-            self.three = PyTgCalls(self.userbot3, cache_duration=100)
+            self.three = PyTgCalls(self.userbot3)
 
         self.four = None
         if getattr(config, "STRING4", None):
             self.userbot4 = userbot.four
-            self.four = PyTgCalls(self.userbot4, cache_duration=100)
+            self.four = PyTgCalls(self.userbot4)
 
         self.five = None
         if getattr(config, "STRING5", None):
             self.userbot5 = getattr(userbot, "five", None)
             if self.userbot5:
-                self.five = PyTgCalls(self.userbot5, cache_duration=100)
+                self.five = PyTgCalls(self.userbot5)
 
         self.active_clients = {} 
         self._started_calls = []
@@ -182,7 +182,7 @@ class Call:
                 continue
             self._register_handlers_for(client)
 
-        def _register_handlers_for(self, client):
+    def _register_handlers_for(self, client):
         @client.on_update()
         async def stream_handler(c, update, call_instance=client):
             try:
@@ -224,8 +224,6 @@ class Call:
         self.rebind_assistant_one()
         await self.one.start()
         self._started_calls.append(self.one)
-        
-
     def _with_eq(self, chat_id, extra_args=""):
         """Append the chat's EQ / track-mode and volume filters to the ffmpeg args."""
         extra_args = extra_args or ""
@@ -535,7 +533,7 @@ class Call:
             remember_played(chat_id, seed_vidid)
 
         chat_client = bot_client or app 
-        
+
         status_msg = None  # no "downloading next media" message
 
         async def _fail() -> bool:
@@ -677,7 +675,6 @@ class Call:
                 if users == 1:
                     autoend[chat_id] = datetime.now() + timedelta(minutes=1)
             except: pass
-
     async def change_stream(self, client, chat_id):
         active_assistants = await self.get_active_clients(chat_id)
         client = active_assistants[0] if active_assistants else client
@@ -740,7 +737,7 @@ class Call:
                 try:
                     bot_to_send = popped.get("client", app) if popped else app
                     original_chat_id = popped.get("chat_id", chat_id) if popped else chat_id
-                    
+
                     leave_msg = (
                         "> **<tg-emoji emoji-id=\"6102493171441209843\">😲</tg-emoji> ᴏᴏᴘs! ᴛʜᴇ ᴍᴜsɪᴄ ǫᴜᴇᴜᴇ ɪs ᴇᴍᴘᴛʏ...**\n"
                         "> ****\n"
@@ -799,7 +796,7 @@ class Call:
             user = str(raw_user) if raw_user and str(raw_user).strip() else "Unknown User"
             duration_str = db[chat_id][0].get("dur", "0:00")
             user_id = db[chat_id][0].get("user_id", 0) 
-            
+
             try:
                 bot_username = chat_client.me.username if chat_client.me else app.username
             except:
@@ -845,7 +842,7 @@ class Call:
                 except: return await chat_client.send_message(original_chat_id, text=_["call_6"])
 
                 img = await get_thumb(videoid, user_id, chat_client) or get_random_img(config.PLAYLIST_IMG_URL)
-                
+
                 button = stream_markup(_, chat_id)
 
                 try: await mystic.delete()
@@ -910,9 +907,9 @@ class Call:
 
                 else:
                     img = await get_thumb(videoid, user_id, chat_client) or get_random_img(config.PLAYLIST_IMG_URL)
-                    
+
                     button = stream_markup(_, chat_id)
-                        
+
                     try:
                         run = await send_card(chat_client, 
                             chat_id=original_chat_id, photo=img,
