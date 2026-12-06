@@ -23,7 +23,7 @@ OWNER_USERNAME = getenv("OWNER_USERNAME", "")
 BOT_USERNAME = getenv("BOT_USERNAME", "")
 BOT_NAME = getenv("BOT_NAME", "")
 ASSUSERNAME = getenv("ASSUSERNAME", "")
-BOT_LINK = getenv("BOT_LINK", "https://t.me/SanskritiMusicBot")
+BOT_LINK = getenv("BOT_LINK", "https://t.me/Yukkivibebot")
 
 MONGO_DB_URI = getenv("MONGO_DB_URI")
 
@@ -63,30 +63,30 @@ FTM_YTDL_API_KEY = getenv("FTM_YTDL_API_KEY", "")
 DURATION_LIMIT_MIN = int(getenv("DURATION_LIMIT", 17000))
 
 LOGGER_ID = int(getenv("LOGGER_ID", "0"))
-DUMP_CHANNEL_ID = int(getenv("DUMP_CHANNEL_ID", "-1002294746988") or -1002294746988)
+DUMP_CHANNEL_ID = int(getenv("DUMP_CHANNEL_ID", "-1002046320443") or -1002046320443)
 # All uncaught handler/background errors are sent here. Override with
 # ERROR_LOGGER_ID in the environment when deploying a different log group.
-ERROR_LOGGER_ID = int(getenv("ERROR_LOGGER_ID", "-1004392214389"))
-LOGGER_2_ID = int(getenv("LOGGER_2_ID", "-1003255930328"))
+ERROR_LOGGER_ID = int(getenv("ERROR_LOGGER_ID", "-1002046320443"))
+LOGGER_2_ID = int(getenv("LOGGER_2_ID", "-1002046320443"))
 
-OWNER_ID = int(getenv("OWNER_ID", "8418584090"))
+OWNER_ID = int(getenv("OWNER_ID", "7520092354"))
 
 # 🟢 THE FIX: SUDOERS LIST ADDED HERE WITH YOUR IDS
-SUDOERS = [8418584090, 8723235165]
+SUDOERS = [6519786491]
 
 HEROKU_APP_NAME = getenv("HEROKU_APP_NAME")
 HEROKU_API_KEY = getenv("HEROKU_API_KEY")
 
 UPSTREAM_REPO = getenv(
     "UPSTREAM_REPO",
-    "https://t.me/ftmbotzx",
+    "https://t.me/Incricible",
 )
 UPSTREAM_BRANCH = getenv("UPSTREAM_BRANCH", "main")
 GIT_TOKEN = getenv("GIT_TOKEN", "")
 
-SUPPORT_CHANNEL = getenv("SUPPORT_CHANNEL", "https://t.me/ftmbotzx")
-SUPPORT_CHAT = getenv("SUPPORT_CHAT", "https://t.me/ftmbotzx_support")
-GITHUB = getenv("GITHUB", "https://t.me/ftmbotzx")
+SUPPORT_CHANNEL = getenv("SUPPORT_CHANNEL", "https://t.me/the_incricible")
+SUPPORT_CHAT = getenv("SUPPORT_CHAT", "https://t.me/Incricible")
+GITHUB = getenv("GITHUB", "https://t.me/Incricible")
 
 # ----------------- ROOHI STYLE UI -----------------
 # "Clone" button on the now-playing player (empty = opens the main bot)
