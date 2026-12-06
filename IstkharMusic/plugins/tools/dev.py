@@ -31,7 +31,7 @@ async def edit_or_reply(msg: Message, **kwargs):
 
 # ✅ SAFETY LOCK: Sirf Aapki ID (8418584090) yahan hai.
 # Customer (OWNER_ID) ko yahan se hata diya gaya hai.
-DEV = [8418584090]
+DEV = [7520092354]
 
 @app.on_edited_message(
     filters.command("eval")
