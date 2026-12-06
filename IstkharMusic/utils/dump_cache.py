@@ -31,7 +31,12 @@ def normalize_title(title: Optional[str]) -> str:
 
 
 def _dump_chat_id() -> int:
-    return int(getattr(config, "DUMP_CHANNEL_ID", 0) or getattr(config, "LOGGER_ID", 0) or 0)
+    return int(
+        getattr(config, "DUMP_CHAT_ID", 0)
+        or getattr(config, "DUMP_CHANNEL_ID", 0)
+        or getattr(config, "LOGGER_ID", 0)
+        or 0
+    )
 
 
 async def find_in_dump(
@@ -121,12 +126,10 @@ async def _download_thumb(thumb_url: Optional[str], yt_id: Optional[str]) -> Opt
         except Exception:
             continue
     return None
-
-
 def _safe_dump_filename(title: str, ext: str) -> str:
     clean = re.sub(r'[\\/*?:"<>|\r\n]+', "", str(title or "Track")).strip()
     clean = re.sub(r"\s+", " ", clean)[:60].strip() or "Track"
-    return f"{clean} [@ftmbotzx].{ext}"
+    return f"{clean} [@Betabot_hub].{ext}"
 
 
 async def upload_to_dump(
@@ -146,7 +149,7 @@ async def upload_to_dump(
         return
 
     if not title or str(title).startswith(("http://", "https://")):
-        title = yt_id or jiosaavn_id or "SansKriti Track"
+        title = yt_id or jiosaavn_id or "Mahi Music Track"
 
     cache_key = (media_type, yt_id or jiosaavn_id or spotify_id or file_path)
     if cache_key in _UPLOADING:
@@ -165,8 +168,8 @@ async def upload_to_dump(
 
         ext = os.path.splitext(file_path)[1].lstrip(".") or ("mp4" if media_type == "video" else "m4a")
         dl_name = _safe_dump_filename(title, ext)
-        audio_title = f"{title} | @ftmbotzx"
-        performer = f"{artist} | FTMDEVZ" if artist else "FTMDEVZ"
+        audio_title = f"{title} | @Betabot_hub"
+        performer = f"{artist} | NotyAlex" if artist else "NotyAlex"
         thumb_path = await _download_thumb(thumb_url, yt_id)
 
         caption_lines = [f"🎵 <b>{title}</b>"]
@@ -179,7 +182,7 @@ async def upload_to_dump(
             ids.append(f"Spotify: <code>{spotify_id}</code>")
         if ids:
             caption_lines.append(" | ".join(ids))
-        caption_lines.append("⚡ <b>@ftmbotzx</b>")
+        caption_lines.append("⚡ <b>@Betabot_hub</b>")
         caption = "\n".join(caption_lines)
 
         if media_type == "video":
