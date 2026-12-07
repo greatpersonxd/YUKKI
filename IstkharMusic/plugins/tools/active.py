@@ -1,6 +1,6 @@
 """
 Active Chats Plugin for IstkharMusic
-🤞 𝐏ᴏᴡєʀєᴅ 𝐁ʏ ➛ FTMBOTZX.🙂❤️
+🤞 𝐏ᴏᴡєʀєᴅ 𝐁ʏ ➛ INCRICIBLEBOT🙂❤️
 """
 
 import os
@@ -22,7 +22,7 @@ from IstkharMusic.utils.database import (
     get_served_chats,
 )
 
-POWERED_BY = "🤞 **𝐏ᴏᴡєʀєᴅ 𝐁ʏ ➛ FTMBOTZX.🙂❤️**"
+POWERED_BY = "🤞 **𝐏ᴏᴡєʀєᴅ 𝐁ʏ ➛ INCRICIBLEBOT🙂❤️**"
 
 # --- DATABASE FOR TODAY'S STATS ---
 daily_statsdb = mongodb["daily_stats"]
