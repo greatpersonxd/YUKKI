@@ -58,8 +58,6 @@ ZWAVE_API_URL = getenv("ZWAVE_API_URL", "https://z-wave-a.vercel.app")
 FTM_YTDL_API_URL = getenv("FTM_YTDL_API_URL", "")
 FTM_YTDL_API_KEY = getenv("FTM_YTDL_API_KEY", "")
 
-
-
 DURATION_LIMIT_MIN = int(getenv("DURATION_LIMIT", 17000))
 
 LOGGER_ID = int(getenv("LOGGER_ID", "0"))
@@ -126,32 +124,72 @@ STRING2 = _clean_session("STRING_SESSION2")
 STRING3 = _clean_session("STRING_SESSION3")
 STRING4 = _clean_session("STRING_SESSION4")
 
-_POSES_DIR = "FTMMusic/assets/poses"
-_POSE_ORIGINAL = f"{_POSES_DIR}/pose_original.jpg"
-_POSE_START = f"{_POSES_DIR}/pose_start.jpg"
-_POSE_HELP = f"{_POSES_DIR}/pose_help.jpg"
-_POSE_PING = f"{_POSES_DIR}/pose_ping.jpg"
-_POSE_STREAM = f"{_POSES_DIR}/pose_stream.jpg"
-_POSE_SUPPORT = f"{_POSES_DIR}/pose_support.jpg"
-_POSE_ADMIN = f"{_POSES_DIR}/pose_admin.jpg"
-_POSE_SOUNDCLOUD = f"{_POSES_DIR}/pose_soundcloud.jpg"
-_POSE_PROMO = f"{_POSES_DIR}/pose_promo.jpg"
-_POSE_WELCOME = f"{_POSES_DIR}/pose_welcome.jpg"
+# ----------------- IMAGE URLS (APNE IMAGE LINKS YAHAN DALEIN) -----------------
+# Note: Jin variables me .split() laga hai, wahan space dekar multiple image links bhi daal sakte hain
+START_IMG_URL = getenv(
+    "START_IMG_URL",
+    "https://telegra.ph/file/your_start_img1.jpg https://telegra.ph/file/your_start_img2.jpg",
+).split()
 
-START_IMG_URL = getenv("START_IMG_URL", f"{_POSE_WELCOME} {_POSE_START} {_POSE_PROMO} {_POSE_STREAM}").split()
-HELP_IMG_URL = getenv("HELP_IMG_URL", _POSE_HELP).split()
-PING_IMG_URL = getenv("PING_IMG_URL", _POSE_PING).split()
+HELP_IMG_URL = getenv(
+    "HELP_IMG_URL",
+    "https://telegra.ph/file/your_help_img.jpg",
+).split()
 
-PLAYLIST_IMG_URL = getenv("PLAYLIST_IMG_URL", f"{_POSE_STREAM} {_POSE_PROMO} {_POSE_WELCOME}").split()
-STATS_IMG_URL = getenv("STATS_IMG_URL", _POSE_ADMIN)
-TELEGRAM_AUDIO_URL = getenv("TELEGRAM_AUDIO_URL", _POSE_STREAM).split()
-TELEGRAM_VIDEO_URL = getenv("TELEGRAM_VIDEO_URL", _POSE_STREAM).split()
-STREAM_IMG_URL = getenv("STREAM_IMG_URL", _POSE_STREAM).split()
-SOUNCLOUD_IMG_URL = getenv("SOUNCLOUD_IMG_URL", _POSE_SOUNDCLOUD).split()
-YOUTUBE_IMG_URL = getenv("YOUTUBE_IMG_URL", _POSE_STREAM).split()
-SPOTIFY_ARTIST_IMG_URL = getenv("SPOTIFY_ARTIST_IMG_URL", "FTMMusic/assets/spotify.png").split()
-SPOTIFY_ALBUM_IMG_URL = getenv("SPOTIFY_ALBUM_IMG_URL", "FTMMusic/assets/spotify.png").split()
-SPOTIFY_PLAYLIST_IMG_URL = getenv("SPOTIFY_PLAYLIST_IMG_URL", "FTMMusic/assets/spotify.png").split()
+PING_IMG_URL = getenv(
+    "PING_IMG_URL",
+    "https://telegra.ph/file/your_ping_img.jpg",
+).split()
+
+PLAYLIST_IMG_URL = getenv(
+    "PLAYLIST_IMG_URL",
+    "https://telegra.ph/file/your_playlist_img.jpg",
+).split()
+
+STATS_IMG_URL = getenv(
+    "STATS_IMG_URL",
+    "https://telegra.ph/file/your_stats_img.jpg",
+)
+
+TELEGRAM_AUDIO_URL = getenv(
+    "TELEGRAM_AUDIO_URL",
+    "https://telegra.ph/file/your_tg_audio_img.jpg",
+).split()
+
+TELEGRAM_VIDEO_URL = getenv(
+    "TELEGRAM_VIDEO_URL",
+    "https://telegra.ph/file/your_tg_video_img.jpg",
+).split()
+
+STREAM_IMG_URL = getenv(
+    "STREAM_IMG_URL",
+    "https://telegra.ph/file/your_stream_img.jpg",
+).split()
+
+SOUNCLOUD_IMG_URL = getenv(
+    "SOUNCLOUD_IMG_URL",
+    "https://telegra.ph/file/your_soundcloud_img.jpg",
+).split()
+
+YOUTUBE_IMG_URL = getenv(
+    "YOUTUBE_IMG_URL",
+    "https://telegra.ph/file/your_youtube_img.jpg",
+).split()
+
+SPOTIFY_ARTIST_IMG_URL = getenv(
+    "SPOTIFY_ARTIST_IMG_URL",
+    "https://telegra.ph/file/your_spotify_artist_img.jpg",
+).split()
+
+SPOTIFY_ALBUM_IMG_URL = getenv(
+    "SPOTIFY_ALBUM_IMG_URL",
+    "https://telegra.ph/file/your_spotify_album_img.jpg",
+).split()
+
+SPOTIFY_PLAYLIST_IMG_URL = getenv(
+    "SPOTIFY_PLAYLIST_IMG_URL",
+    "https://telegra.ph/file/your_spotify_playlist_img.jpg",
+).split()
 
 BANNED_USERS = filters.user()
 adminlist = {}
@@ -171,14 +209,14 @@ if SUPPORT_CHANNEL and not re.match("(?:http|https)://", SUPPORT_CHANNEL):
 if SUPPORT_CHAT and not re.match("(?:http|https)://", SUPPORT_CHAT):
     raise SystemExit("[ERROR] - SUPPORT_CHAT url must start with https://")
 
-CMBOT = [ "💞", "🥂", "🔍", "🧪", "⚡️", "🔥", "🦋", "🎩", "🌈", "🍷",
+CMBOT = [
+    "💞", "🥂", "🔍", "🧪", "⚡️", "🔥", "🦋", "🎩", "🌈", "🍷",
     "🥃", "🥤", "🕊️", "💌", "🧨", "✨", "💥", "💯", "🌟", "⚡️",
     "❤️", "😍", "🥰", "😘", "😂", "🤣", "😱", "😡", "👏", "🙏",
     "🎉", "🎊", "🎶", "🎵", "🎧", "🎸", "🎹", "🥁", "🎺", "🎷",
     "🔥", "⚡️", "💫", "🌙", "☀️", "🌈", "❄️", "🌸", "🌺", "🌹",
-    "🦋", "🕊️", "🐍", "🐯", "🦁", "🐺", "🐉", "🦅", "🦄", "🐎"
-
-    ]
+    "🦋", "🕊️", "🐍", "🐯", "🦁", "🐺", "🐉", "🦅", "🦄", "🐎",
+]
 
 EFFECT_ID = [
     5046509860389126442,
