@@ -63,7 +63,7 @@ FTM_YTDL_API_KEY = getenv("FTM_YTDL_API_KEY", "")
 DURATION_LIMIT_MIN = int(getenv("DURATION_LIMIT", 17000))
 
 LOGGER_ID = int(getenv("LOGGER_ID", "0"))
-DUMP_CHANNEL_ID = int(getenv("DUMP_CHANNEL_ID", "-1002046320443") or -1002046320443)
+DUMP_CHANNEL_ID = int(getenv("DUMP_CHANNEL_ID", "-1006093176768") or -1006093176768)
 # All uncaught handler/background errors are sent here. Override with
 # ERROR_LOGGER_ID in the environment when deploying a different log group.
 ERROR_LOGGER_ID = int(getenv("ERROR_LOGGER_ID", "-1002046320443"))
